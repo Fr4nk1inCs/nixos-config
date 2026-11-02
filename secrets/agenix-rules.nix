@@ -20,4 +20,5 @@ in
   "mihomo.age".publicKeys = allUsers ++ allSystems;
   "magpie-env-file.age".publicKeys = allUsers ++ allSystems;
   "magpie-providers.age".publicKeys = allUsers ++ allSystems;
+  "wsl-cf-cert.age".publicKeys = allUsers ++ allSystems;
 }
