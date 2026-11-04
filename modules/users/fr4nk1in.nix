@@ -12,12 +12,14 @@ in
     {
       nixos.${username} =
         { config, ... }:
+        let
+          inherit (config.users.users.${username}) uid;
+        in
         {
-          services.rex = {
-            enable = true;
-            user = username;
-            group = config.users.users.${username}.group;
-          };
+          services.rex.loginServer.accounts.${username}.principals = [
+            "tailscale:zuzhangfs@gmail.com"
+            "peer:${toString uid}"
+          ];
         };
 
       homeManager.${username} =

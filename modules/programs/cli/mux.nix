@@ -1,11 +1,12 @@
 { inputs, ... }:
 {
-  flake.modules.nixos.cli = {
+  flake.modules.nixos.cli = { config, ... }: {
     imports = [ inputs.rex.nixosModules.default ];
 
-    services.rex = {
-      socketMode = "0600";
-      tailscaleServe.enable = true;
+    services.rex.loginServer = {
+      enable = true;
+      pam = true;
+      tailscaleServe.enable = config.services.tailscale.enable;
     };
   };
 
