@@ -207,7 +207,6 @@
               copilot = {
                 proxy = null;
                 proxy_no_verify = null;
-                enterprise_uri = null;
               };
             };
 
