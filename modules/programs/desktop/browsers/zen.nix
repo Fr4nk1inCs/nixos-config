@@ -14,6 +14,29 @@
         inputs.zen-browser.homeModules.default
       ];
 
+      # On macOS, zen-browser-flake defaults to darwin.packageMode = "signed"
+      # (unwrapped .app), so wrapFirefox doesn't set MOZ_LEGACY_PROFILES=1.
+      # Without it, Zen tries to write per-install hashes into Home Manager's
+      # read-only profiles.ini after every store path update.
+      launchd.agents.zen-legacy-profiles =
+        lib.mkIf pkgs.stdenv.hostPlatform.isDarwin
+          {
+            enable = true;
+            config = {
+              ProgramArguments = [
+                "/bin/launchctl"
+                "setenv"
+                "MOZ_LEGACY_PROFILES"
+                "1"
+              ];
+              RunAtLoad = true;
+            };
+          };
+
+      home.sessionVariables = lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+        MOZ_LEGACY_PROFILES = "1";
+      };
+
       stylix.targets.zen-browser.profileNames = [ username ];
 
       programs.zen-browser = {
