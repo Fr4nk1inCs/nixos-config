@@ -1,5 +1,4 @@
-{ inputs, ... }:
-{
+_: {
   flake.modules.homeManager.agents =
     {
       config,
@@ -7,12 +6,21 @@
       lib,
       ...
     }:
+    let
+      commonSkills = {
+        hunk = "${pkgs.hunk}/share/skills/hunk";
+      };
+
+      pythonPydantic = lib.getExe (pkgs.python3.withPackages (ps: [ ps.pydantic ]));
+    in
     {
       programs = {
         claude-code = {
           enable = true;
           mutableSettings = true;
           configDir = "${config.xdg.configHome}/claude";
+
+          skills = commonSkills;
 
           settings = {
             model = "opus";
@@ -27,17 +35,30 @@
             permissions.defaultMode = "auto";
             autoMemoryEnabled = false;
 
-            statusLine =
-              let
-                pythonPydantic = pkgs.python3.withPackages (ps: [ ps.pydantic ]);
-                python = lib.getExe pythonPydantic;
-              in
-              {
-                type = "command";
-                command = "${python} ${./assets/claude-code/statusline.py}";
-              };
+            statusLine = {
+              type = "command";
+              command = "${pythonPydantic} ${./assets/claude-code/statusline.py}";
+            };
 
             env.CLAUDE_CODE_AUTO_MODE_SERVER = "0";
+          };
+        };
+
+        antigravity-cli = {
+          enable = true;
+          mutableSettings = true;
+
+          skills = commonSkills;
+
+          settings = {
+            allowNonWorkspaceAccess = true;
+            altScreenMode = "always";
+            statusLine = {
+              type = "command";
+              command = "${pythonPydantic} ${./assets/antigravity-cli/statusline.py}";
+              enabled = true;
+            };
+            toolPermission = "always-proceed";
           };
         };
 
@@ -60,6 +81,13 @@
 
             sessionDir = "${config.xdg.stateHome}/pi/agent/sessions";
 
+            skills = builtins.attrValues commonSkills;
+
+            extensions = [
+              ./assets/pi-coding-agent/footer.ts
+              ./assets/pi-coding-agent/pi-openai-web-search.ts
+            ];
+
             packages = [
               "npm:@hk_net/pi-usage-bars"
               "npm:@eko24ive/pi-ask"
@@ -69,15 +97,13 @@
             ];
           };
 
-          extensions = {
-            footer = ./assets/pi-coding-agent/footer.ts;
-            pi-openai-web-search = ./assets/pi-coding-agent/pi-openai-web-search.ts;
-          };
         };
 
         codex = {
           enable = true;
           mutableSettings = true;
+
+          skills = commonSkills;
 
           settings = {
             model = "gpt-6-astra";
@@ -101,13 +127,6 @@
               status_line_use_colors = false;
               theme = "base16-256";
             };
-          };
-        };
-
-        agents = {
-          skills = {
-            hunk-review = "${pkgs.hunk}/share/skills/hunk/hunk-review";
-            asd-ste100 = "${inputs.asd-ste100-skill}";
           };
         };
       };

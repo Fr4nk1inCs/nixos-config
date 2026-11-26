@@ -81,12 +81,6 @@
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "pkgs-unstable";
     };
-
-    # Non-flake inputs ---------------------------------------------------------
-    asd-ste100-skill = {
-      url = "github:danyuchn/asd-ste100-skill";
-      flake = false;
-    };
   };
 
   outputs =

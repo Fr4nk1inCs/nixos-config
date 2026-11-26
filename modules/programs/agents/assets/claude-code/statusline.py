@@ -66,7 +66,7 @@ class StatuslineInput(IgnoreModel):
 
 class Theme(StrEnum):
     RESET = "\033[0m"
-    ACCENT = "\033[1;36m"  # Bold Cyan
+    ACCENT = "\033[1;34m"
     DIM = "\033[2m"
     WARNING = "\033[33m"
     ERROR = "\033[31m"
