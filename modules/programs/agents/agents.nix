@@ -92,7 +92,6 @@ _: {
               "npm:@hk_net/pi-usage-bars"
               "npm:@eko24ive/pi-ask"
               "npm:@narumitw/pi-btw"
-              "npm:pi-herdr-subagents"
               "git:github.com/Fr4nk1inCs/pi-kimi-web-tools"
             ];
           };

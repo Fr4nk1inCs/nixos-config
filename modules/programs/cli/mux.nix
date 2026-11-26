@@ -9,36 +9,30 @@
     };
   };
 
-  flake.modules.homeManager.cli = {
-    imports = [ inputs.rex.homeManagerModules.default ];
+  flake.modules.homeManager.cli =
+    { config, lib, ... }:
+    {
+      imports = [ inputs.rex.homeManagerModules.default ];
 
-    programs = {
-      rex = {
+      home.activation.rexSkillSetup =
+        lib.hm.dag.entryAfter
+          [
+            "linkGeneration"
+            "claudeCodeSettings"
+            "codexMutableSettings"
+          ]
+          ''
+            (
+              set +u
+              unset __HM_SESS_VARS_SOURCED
+              source "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh"
+              run ${lib.getExe config.programs.rex.package} skill setup
+            )
+          '';
+
+      programs.rex = {
         enable = true;
         config = ./rex.lua;
       };
-
-      herdr = {
-        enable = true;
-
-        settings = {
-          onboarding = false;
-          experimental = {
-            pane_history = true;
-            kitty_graphics = true;
-            # switch_ascii_input_source_in_prefix = true;
-          };
-          theme = {
-            name = "terminal";
-            auto_switch = false;
-          };
-          ui = {
-            pane_scrollbars = false;
-            toast.delivery = "terminal";
-            show_agent_labels_on_pane_borders = true;
-          };
-        };
-      };
     };
-  };
 }
