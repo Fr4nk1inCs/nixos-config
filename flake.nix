@@ -28,7 +28,10 @@
       inputs.nixpkgs.follows = "nixos-pkgs";
     };
 
-    agenix.url = "github:ryantm/agenix";
+    agenix = {
+      url = "github:ryantm/agenix";
+      inputs.nixpkgs.follows = "pkgs-unstable";
+    };
 
     stylix = {
       url = "github:nix-community/stylix";

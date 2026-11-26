@@ -2,10 +2,6 @@
   inputs,
   ...
 }:
-let
-  mkAgenix =
-    pkgs: inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default;
-in
 {
   flake.modules = {
     nixos.agenix = { pkgs, ... }: {
@@ -13,7 +9,7 @@ in
         inputs.agenix.nixosModules.default
       ];
 
-      environment.systemPackages = [ (mkAgenix pkgs) ];
+      environment.systemPackages = [ pkgs.agenix ];
     };
 
     darwin.agenix = { pkgs, ... }: {
@@ -21,7 +17,7 @@ in
         inputs.agenix.darwinModules.default
       ];
 
-      environment.systemPackages = [ (mkAgenix pkgs) ];
+      environment.systemPackages = [ pkgs.agenix ];
     };
 
     homeManager.agenix = { pkgs, config, ... }: {
@@ -29,7 +25,7 @@ in
         inputs.agenix.homeManagerModules.default
       ];
 
-      home.packages = [ (mkAgenix pkgs) ];
+      home.packages = [ pkgs.agenix ];
 
       age.secretsDir = "${config.xdg.stateHome}/agenix";
     };

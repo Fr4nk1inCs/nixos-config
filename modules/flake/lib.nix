@@ -28,6 +28,17 @@
           overlays = [
             (import ../../packages)
             inputs.llm-agents.overlays.shared-nixpkgs
+            inputs.agenix.overlays.default
+            (final: _prev: {
+              # Reuse the already-instantiated `pkgs` instead of letting nixCats
+              # import a separate nixpkgs copy. If `plugins-*` inputs are added
+              # to nixCats later, re-enable `dependencyOverlays`.
+              nixcats-nvim = inputs.nixCats.packages.${system}.default.override (_: {
+                pkgs = final;
+                extra_pkg_config = { };
+                dependencyOverlays = [ ];
+              });
+            })
           ];
         };
 

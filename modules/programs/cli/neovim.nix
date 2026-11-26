@@ -1,10 +1,6 @@
-{ inputs, ... }: {
+{
   flake.modules = {
-    nixos.cli = {
-      imports = [
-        inputs.nixCats.nixosModule
-      ];
-
+    nixos.cli = { pkgs, ... }: {
       environment = {
         shellAliases = {
           "vimdiff" = "nvim -d";
@@ -14,9 +10,9 @@
         variables = {
           EDITOR = "nvim";
         };
-      };
 
-      nvim.enable = true;
+        systemPackages = [ pkgs.nixcats-nvim ];
+      };
     };
 
     darwin.cli = { pkgs, ... }: {
@@ -29,17 +25,11 @@
           EDITOR = "nvim";
         };
 
-        systemPackages = [
-          inputs.nixCats.packages.${pkgs.stdenv.hostPlatform.system}.default
-        ];
+        systemPackages = [ pkgs.nixcats-nvim ];
       };
     };
 
-    homeManager.cli = {
-      imports = [
-        inputs.nixCats.homeModule
-      ];
-
+    homeManager.cli = { pkgs, ... }: {
       home = {
         shellAliases = {
           "vimdiff" = "nvim -d";
@@ -49,11 +39,8 @@
         sessionVariables = {
           EDITOR = "nvim";
         };
-      };
 
-      nvim = {
-        enable = true;
-        packageNames = [ "nvim" ];
+        packages = [ pkgs.nixcats-nvim ];
       };
     };
   };

@@ -64,6 +64,49 @@
       rimeIceCustomYaml = yamlFormat.generate "rime_ice.custom.yaml" {
         patch."switches/@0/reset" = 0;
       };
+
+      squirrelCustomYaml = yamlFormat.generate "squirrel.custom.yaml" {
+        patch = {
+          "style/color_scheme" = "stylix";
+          "style/color_scheme_dark" = "stylix";
+
+          "preset_color_schemes/stylix" = {
+            name = "Stylix";
+            author = "Stylix";
+
+            font_point = 14;
+            label_font_point = 11;
+            comment_font_point = 14;
+            corner_radius = 5;
+            spacing = 6;
+            line_spacing = 4;
+
+            back_color = abgr colors.base00;
+            border_color = abgr colors.base02;
+            text_color = abgr colors.base05;
+            hilited_text_color = abgr colors.base06;
+            candidate_text_color = abgr colors.base05;
+            hilited_candidate_back_color = abgr colors.base01;
+            hilited_candidate_text_color = abgr colors.base0D;
+            label_color = abgr colors.base03;
+            hilited_candidate_label_color = abgr colors.base0D;
+            comment_text_color = abgr colors.base04;
+            hilited_comment_text_color = abgr colors.base04;
+          };
+        };
+      };
+
+      rimeData = pkgs.runCommand "rime-data" { } ''
+        mkdir -p "$out"
+        for f in "${pkgs.rime-ice}/share/rime-data"/*; do
+          name=$(basename "$f")
+          [ "$name" = "build" ] && continue
+          ln -s "$f" "$out/$name"
+        done
+        ln -sf "${defaultCustomYaml}" "$out/default.custom.yaml"
+        ln -sf "${rimeIceCustomYaml}" "$out/rime_ice.custom.yaml"
+        ln -sf "${squirrelCustomYaml}" "$out/squirrel.custom.yaml"
+      '';
     in
     {
       i18n.inputMethod = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
@@ -106,56 +149,11 @@
           '';
       };
 
-      home.file = lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin (
-        {
-          "Library/Rime/default.custom.yaml".source = defaultCustomYaml;
-
-          "Library/Rime/rime_ice.custom.yaml".source = rimeIceCustomYaml;
-
-          "Library/Rime/squirrel.custom.yaml".source =
-            yamlFormat.generate "squirrel.custom.yaml"
-              {
-                patch = {
-                  "style/color_scheme" = "stylix";
-                  "style/color_scheme_dark" = "stylix";
-
-                  "preset_color_schemes/stylix" = {
-                    name = "Stylix";
-                    author = "Stylix";
-
-                    font_point = 14;
-                    label_font_point = 11;
-                    comment_font_point = 14;
-                    corner_radius = 5;
-                    spacing = 6;
-                    line_spacing = 4;
-
-                    back_color = abgr colors.base00;
-                    border_color = abgr colors.base02;
-                    text_color = abgr colors.base05;
-                    hilited_text_color = abgr colors.base06;
-                    candidate_text_color = abgr colors.base05;
-                    hilited_candidate_back_color = abgr colors.base01;
-                    hilited_candidate_text_color = abgr colors.base0D;
-                    label_color = abgr colors.base03;
-                    hilited_candidate_label_color = abgr colors.base0D;
-                    comment_text_color = abgr colors.base04;
-                    hilited_comment_text_color = abgr colors.base04;
-                  };
-                };
-              };
-        }
-        //
-          lib.mapAttrs'
-            (name: _: {
-              name = "Library/Rime/${name}";
-              value.source = "${pkgs.rime-ice}/share/rime-data/${name}";
-            })
-            (
-              lib.filterAttrs (name: _: name != "build") (
-                builtins.readDir "${pkgs.rime-ice}/share/rime-data"
-              )
-            )
-      );
+      home.file = lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+        "Library/Rime" = {
+          source = rimeData;
+          recursive = true;
+        };
+      };
     };
 }
