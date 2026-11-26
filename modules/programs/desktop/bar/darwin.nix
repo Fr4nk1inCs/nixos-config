@@ -2,7 +2,6 @@
   flake.modules.darwin.desktop = {
     homebrew.casks = [
       "thaw"
-      "tomatobar"
       "stats"
     ];
 
