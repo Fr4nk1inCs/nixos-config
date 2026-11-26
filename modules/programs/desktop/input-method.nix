@@ -62,7 +62,7 @@
       };
 
       rimeIceCustomYaml = yamlFormat.generate "rime_ice.custom.yaml" {
-        patch."switches/@0/reset" = 1;
+        patch."switches/@0/reset" = 0;
       };
     in
     {
