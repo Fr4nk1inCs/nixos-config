@@ -1,6 +1,7 @@
 {
   flake.modules.darwin.desktop = {
     homebrew.casks = [
+      "antigravity"
       "motrix"
       "pixpin"
     ];
