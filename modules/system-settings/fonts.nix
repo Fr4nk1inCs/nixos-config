@@ -18,12 +18,12 @@
           harmonyos-sans
           noto-fonts-color-emoji
           maple-mono.NF-CN
-          lxgw-neozhisong-plus
+          lxgw-fonts
         ];
         fontconfig = {
           defaultFonts = {
             sansSerif = [ "HarmonyOS Sans SC" ];
-            serif = [ "LXGW Neo ZhiSong Plus" ];
+            serif = [ "LXGW Neo ZhiSong" ];
             monospace = [ "Maple Mono NF CN" ];
             emoji = [ "Noto Color Emoji" ];
           };
@@ -49,7 +49,7 @@
 
       fonts.packages = with pkgs; [
         harmonyos-sans
-        lxgw-neozhisong-plus
+        lxgw-fonts
         maple-mono.NF-CN
         libertinus
       ];
@@ -58,20 +58,19 @@
     homeManager.fonts = { pkgs, lib, ... }: {
       home.packages = [
         pkgs.harmonyos-sans
-        pkgs.lxgw-neozhisong-plus
+        pkgs.lxgw-fonts
         pkgs.maple-mono.NF-CN
         pkgs.libertinus
       ]
       ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
         pkgs.noto-fonts-color-emoji
-        pkgs.fandol-fonts
       ];
 
       fonts.fontconfig = {
         enable = true;
         defaultFonts = {
           sansSerif = [ "HarmonyOS Sans SC" ];
-          serif = [ "LXGW Neo ZhiSong Plus" ];
+          serif = [ "LXGW Neo ZhiSong" ];
           monospace = [ "Maple Mono NF CN" ];
         }
         // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
@@ -106,8 +105,8 @@
             package = pkgs.harmonyos-sans;
           };
           serif = {
-            name = "LXGW Neo ZhiSong Plus";
-            package = pkgs.lxgw-neozhisong-plus;
+            name = "LXGW Neo ZhiSong";
+            package = pkgs.lxgw-fonts;
           };
           emoji = {
             name = "Noto Color Emoji";
