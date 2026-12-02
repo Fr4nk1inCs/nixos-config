@@ -11,8 +11,13 @@
         sansSerif = config.stylix.fonts.monospace;
 
       };
+
       programs.vicinae = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         enable = true;
+        package = pkgs.vicinae.override {
+          withLocalAI = false;
+        };
+
         enableFirefoxIntegration = false;
         systemd.enable = true;
 
